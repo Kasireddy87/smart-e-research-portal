@@ -4,6 +4,13 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -28,7 +35,7 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
       - run: pip install -r requirements.txt pytest pytest-cov
-      - run: pytest tests/unit
+      - run: pytest tests/unit --cov=app --cov=core --cov-report=term --cov-fail-under=21
 
   integration:
     needs: unit
